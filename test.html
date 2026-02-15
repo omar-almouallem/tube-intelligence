@@ -1,0 +1,225 @@
+
+document.addEventListener('DOMContentLoaded', function () {
+
+  // ====== inputs ======
+  const fullnameInput = document.querySelector('input[name="fullname"]');
+  const phoneInput = document.querySelector('input[name="cel_ph"]');
+  const emailInput = document.querySelector('input[name="email"]');
+  const addressInput = document.querySelector('textarea[name="address"]');
+
+  const priceInput = document.querySelector('input[name="price"]');
+  const qtyInput = document.querySelector('input[name="qty"]');
+  const deliveryInput = document.querySelector('input[name="deliveryCharge"]');
+
+  const warrantyCheckbox = document.querySelector('.warranty-checkbox');
+  const totalText = document.querySelector('.form-button-section h6');
+  const submitBtn = document.querySelector('.form-button');
+
+  const qtyOptions = document.querySelectorAll('.qty-option');
+
+  // ====== constants ======
+  const DELIVERY_COST = 25;
+  const WARRANTY_COST = 60;
+
+  let basePrice = 0;
+  let qty = 0;
+
+  deliveryInput.value = DELIVERY_COST;
+
+  // ====== helpers ======
+  function calculateTotal() {
+    let total = basePrice + DELIVERY_COST;
+    if (warrantyCheckbox.checked) {
+      total += WARRANTY_COST;
+    }
+    totalText.innerText = `إجمالي المبلغ : ${total} درهم`;
+  }
+
+  // ====== qty selection ======
+  qtyOptions.forEach((option, index) => {
+    option.addEventListener('click', function () {
+
+      // radio UI
+      document.querySelectorAll('.opt-input-radio span')
+        .forEach(el => el.classList.remove('active'));
+
+      option.querySelector('.opt-input-radio span')
+        .classList.add('active');
+
+      if (index === 0) {
+        basePrice = 499;
+        qty = 1;
+      } else {
+        basePrice = 899;
+        qty = 2;
+      }
+
+      priceInput.value = basePrice;
+      qtyInput.value = qty;
+
+      calculateTotal();
+    });
+  });
+
+  // ====== warranty ======
+  warrantyCheckbox.addEventListener('change', calculateTotal);
+
+  // ====== submit ======
+  submitBtn.addEventListener('click', function () {
+
+    if (!fullnameInput.value.trim() ||
+        !phoneInput.value.trim() ||
+        !addressInput.value.trim() ||
+        !priceInput.value) {
+      alert('رجاءً عبّي المعلومات واختار الكمية');
+      return;
+    }
+
+    const payload = {
+      fullname: fullnameInput.value.trim(),
+      phone: phoneInput.value.trim(),
+      email: emailInput.value.trim(),
+      address: addressInput.value.trim(),
+      price: priceInput.value,
+      qty: qtyInput.value,
+      deliveryCharge: DELIVERY_COST,
+      warranty: warrantyCheckbox.checked,
+      total: totalText.innerText.replace(/[^\d]/g, ''),
+      barcode: document.querySelector('input[name="barcode"]').value,
+      timestamp: new Date().toISOString()
+    };
+
+    console.log('ORDER READY:', payload);
+
+    alert('تم تجهيز الطلب (تجريبي)');
+  });
+
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+  const qtyOptions = document.querySelectorAll('.qty-option');
+  const warrantyCheckbox = document.querySelector('.warranty-checkbox');
+
+  const priceInput = document.querySelector('input[name="price"]');
+  const qtyInput = document.querySelector('input[name="qty"]');
+  const deliveryInput = document.querySelector('input[name="deliveryCharge"]');
+  const totalText = document.querySelector('.form-button-section h6');
+  const submitBtn = document.querySelector('.form-button');
+
+  const DELIVERY_COST = 25;
+  const WARRANTY_COST = 60;
+
+  let basePrice = 0;
+  let qty = 0;
+
+  // ===== الحالة الابتدائية =====
+  priceInput.value = "";   // فاضي بالـ HTML
+  qtyInput.value = "";     // فاضي بالـ HTML
+  deliveryInput.value = DELIVERY_COST; // ثابت
+  totalText.innerText = `إجمالي المبلغ : 0 درهم`;
+
+  // ===== حساب الإجمالي =====
+  function calculateTotal() {
+    let total = basePrice * qty + DELIVERY_COST;
+    if (warrantyCheckbox && warrantyCheckbox.checked) {
+      total += WARRANTY_COST;
+    }
+
+    // ===== القيم تتغيّر live بالـ inspect =====
+    priceInput.value = basePrice * qty;
+    qtyInput.value = qty;
+    totalText.innerText = `إجمالي المبلغ : ${total} درهم`;
+  }
+
+  // ===== أي كبسة على مستطيل الخيار =====
+  qtyOptions.forEach(option => {
+    option.addEventListener('click', function () {
+
+      const radio = option.querySelector('input[type="radio"]');
+      if (!radio) return;
+
+      // تفعيل الراديو
+      radio.checked = true;
+
+      // إزالة الحالات القديمة
+      qtyOptions.forEach(o => o.classList.remove('selected'));
+
+      // تحديد الحالي
+      option.classList.add('selected');
+
+      // ===== تحديث القيم مباشرة =====
+      basePrice = Number(radio.dataset.price);
+      qty = Number(radio.value);
+
+      calculateTotal(); // live
+    });
+  });
+
+  // ===== ستايل التعطيل =====
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .qty-option.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .qty-option.selected {
+      border: 2px solid #000;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // ===== الضمان =====
+  if (warrantyCheckbox) {
+    warrantyCheckbox.addEventListener('change', calculateTotal);
+  }
+
+  // ===== زر التأكيد =====
+  submitBtn.addEventListener('click', function () {
+    const fullname = document.querySelector('input[name="fullname"]').value.trim();
+    const phone = document.querySelector('input[name="cel_ph"]').value.trim();
+    const email = document.querySelector('input[name="email"]').value.trim();
+    const address = document.querySelector('textarea[name="address"]').value.trim();
+
+    if (!fullname || !phone || !address || !priceInput.value || priceInput.value == 0) {
+      alert('رجاءً عبّي المعلومات واختر الكمية');
+      return;
+    }
+
+    const payload = {
+      fullname,
+      phone,
+      email,
+      address,
+      price: priceInput.value,
+      qty: qtyInput.value,
+      deliveryCharge: DELIVERY_COST,
+      warranty: warrantyCheckbox ? warrantyCheckbox.checked : false,
+      total: totalText.innerText.replace(/[^\d]/g, ''),
+      timestamp: new Date().toISOString()
+    };
+
+    alert(`
+الاسم: ${payload.fullname}
+الهاتف: ${payload.phone}
+البريد الإلكتروني: ${payload.email}
+العنوان: ${payload.address}
+السعر: ${payload.price} درهم
+الكمية: ${payload.qty}
+رسوم التوصيل: ${payload.deliveryCharge} درهم
+الضمان: ${payload.warranty ? 'مفعل' : 'غير مفعل'}
+الإجمالي: ${payload.total} درهم
+الوقت: ${payload.timestamp}
+    `);
+
+    console.log('FORM READY:', payload);
+  });
+
+});
+
+
+
+
+
+</div> @font-face { font-family: 'Quantify'; src: url('fonts/quantify.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; } @font-face { font-family: 'Quantify'; src: url('fonts/quantify-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; } /*start of design*/ .wpml-ls-legacy-list-horizontal{ padding: 0px !important; } .entry-title { display: none !important; } .ast-container{ padding: 0px !important; } .product-header h2{ margin: 0px; padding: 0px; } /*applying the fonts*/ body, button, input, select, textarea { font-family: 'Quantify', sans-serif !important; } /*adding the code for the perks phrses*/ .persk-phrases{ display: flex; justify-content: space-around; align-items: center; } .persk-phrases div{ color: white; font-size: 16px; font-weight: 700; display: flex; justify-content: center; align-content: center !important; border: 1px dashed #9FDAFF; text-align: center; padding: 4px 20px; border-radius: 10px; } .persk-phrases div:nth-child(1){ background-color: #011A40; } .persk-phrases div:nth-child(2){ background-color: #005FB6; } .persk-phrases div:nth-child(3){ background-color: #011A40; } .persk-phrases div:nth-child(4){ background-color: #005FB6; } /*adding the code for the payemnt methods*/ .payment-methods{ width: 100%; display: flex; justify-content: space-between; align-items: flex-start; flex-direction: row; padding: 6px 6px; height: 20%; gap: 8px; background-color: white; border-radius: 12px; } .cod-method{ display: flex; justify-content: center; align-items: center; border: 1px solid black; border-radius: 8px; text-align: center; width: 25%; box-sizing: border-box; height: 50px; font-size: 14px; font-weight: 700; background-color: #747474; color: white; } .ngenius-method{ display: flex; justify-content: center; align-items: center; flex-direction: column-reverse; border: 1px solid black; width: 31%; border-radius: 8px; box-sizing: border-box; height: 50px; } .ngenius-method div:nth-child(1){ width: 100%; text-align: center; font-size: 14px; font-weight: 700; } .ngenius-method div:nth-child(2){ width: 100%; text-align: center; background-color: #E50113 ; border-radius: 8px 8px 0px 0px; box-sizing: border-box; color: white; font-size: 14px; font-weight: 700; height: 100%; display: flex; justify-content: center; align-items: center; } .tabby-method{ width: 25%; box-sizing: border-box; height: 50px; display: flex; justify-content: center; align-items: center; border-radius: 8px; border: 1px solid black; padding: 5px; } .tabby-method div{ width: 95%; height: 95%; display: flex; justify-content: center; align-items: center; background-color: #3dedc1; border-radius: 8px; font-size: 24px; color: #292929; } .tamara-cont{ width: 25%; box-sizing: border-box; height: 50px; display: flex; justify-content: center; align-items: center; border-radius: 8px; border: 1px solid black; padding: 5px; } .tamara-cont div{ width: 95%; height: 95%; display: flex; justify-content: center; align-items: center; background-color: #8000DB; border-radius: 8px; font-size: 24px; color: white; } .form-fields{ padding: 6px; border: 1px solid white; border-radius: 12px; margin-top: 20px; display: flex; flex-direction: column; gap: 6px; } .form-fields input, .form-fields textarea{ border-radius: 12px !important; color: #005fb6; } .form-header-texts1{ color: white; text-align: center; font-size: 18px; margin: 4px 0px 18px 0px; } .color-selector-cont{ display: flex; justify-content: space-evenly; align-items: center; flex-direction: row-reverse; margin: 12px 0px; } .color-selector-cont img{ width: 125px; } .color-selector-cont h5{ color: white; background-color: #EA1818; padding: 12px 10px; font-size: 15px; border-radius: 8px; } .qty-selsctor-cont{ display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid white; border-radius: 12px; padding: 10px 12px; background: linear-gradient(239deg, #6CAA3D33, transparent); gap: 12px; } .qty-option{ width: 100%; background-color: white; border-radius: 14px; display: flex; justify-content: space-between; padding: 10px; flex-direction: column; } .qty-option .qty-option-cont { display: flex; align-items: center; justify-content: flex-start; direction: rtl; } .active-opt-span{ background-color: #454646 !important; } .opt-double-text{ display: flex; justify-content: center; align-items: center; flex-direction: column; font-size: 14px; font-weight:700; } .opt-double-text h6{ color: #454646; font-size: 14px; font-weight:700; } .opt-double-customiz-text{ color: #454646 !important; font-size: 14px !important; } .opt-price{ display: flex; justify-content: center; align-items: center; } .opt-price h6{ display: flex; justify-content: center; align-items: center; gap: 3px; color: #20A634; font-size: 24px; } .opt-price h6 span{ font-size: 16px !important; } .opt-instead h6{ color: #454646; font-size: 18px; } .opt-before-price{ color: #990000; font-size: 20px; } .opt-before-price span{ font-size: 16px !important; } .shipping-cost-statment{ width: 100%; padding: 0px 45px; color: #FF0000; font-size: 16px; font-weight: 600; } .form-button{ display: flex; justify-content: center; align-items: center; margin-top: 15px; } .form-button div{ background-color: #ABFF8D; padding: 10px 16px; border-radius: 8px; font-size: 20px; font-weight: 700; color: #00112e; } /*omar code*/ #warranty-addon { width: 100%; max-width: 400px; min-height: 37px; background: rgba(12, 10, 10, 0.5); border: 2px dashed #ffffff; border-radius: 10px; display: flex; align-items: center; padding:10px; margin-top:10px; box-sizing: border-box; font-family: 'Cairo', sans-serif; direction: rtl; overflow: hidden; } #warranty-addon .warranty-content { display: flex; align-items: center; width: 100%; gap: 10px; cursor: pointer; flex-wrap: wrap; } #warranty-addon .warranty-optional { font-size: 13px; font-weight: 600; color: #ABFF8D; padding: 3px 6px; border-radius: 4px; white-space: normal; flex-shrink: 0; } #warranty-addon .warranty-text { font-size: 13px; font-weight: 600; color: #fff; flex: 1 1 auto; min-width: 0; word-break: break-word; white-space: normal; } #warranty-addon .warranty-price { font-size: 14px; font-weight: 600; color: #ABFF8D; padding: 4px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; } #warranty-addon .warranty-checkbox { width: 18px; height: 18px; background: #fff; border: 1px solid #000; cursor: pointer; flex-shrink: 0; }

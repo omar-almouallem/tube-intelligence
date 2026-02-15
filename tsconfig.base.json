@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "importHelpers": true,
+    "isolatedModules": true,
+    "lib": ["es2022"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+    "baseUrl": ".",
+
+    "paths": {
+      "@tube-intelligence/types": ["libs/src/types/index.ts"],
+      "@tube-intelligence/lib": ["libs/src/lib/index.ts"],
+      "@tube-intelligence/entities": ["libs/src/entities/index.ts"],
+      "@tube-intelligence/utils": ["libs/src/utils/index.ts"],
+      "@assets/": ["frontend/assets"]
+    },
+    "customConditions": ["@org/source"]
+  }
+}
